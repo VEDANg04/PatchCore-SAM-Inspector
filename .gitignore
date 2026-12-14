@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Data and model weights (too large for git)
+data/*
+!data/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+runs/
+results/
+!eval/results/
+models/
+mlruns/
+
+# OS / editor
+.DS_Store
+.vscode/
+.ipynb_checkpoints/
+
+# Downloaded archives, packaging and test caches
+*.tar.xz
+*.egg-info/
+build/
+.pytest_cache/

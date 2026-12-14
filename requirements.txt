@@ -1,0 +1,33 @@
+# Visual Inspection Agent: Python 3.11
+# Install:  python3.11 -m venv .venv && source .venv/bin/activate
+#           pip install -r requirements.txt && pip install -e .
+# On an Apple Silicon Mac, the standard torch wheel includes MPS (GPU) support.
+# On Colab, torch is preinstalled with CUDA; just install the rest.
+
+# Core (Phases 0-1)
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+pillow>=10.0
+opencv-python>=4.9
+matplotlib>=3.8
+tqdm>=4.66
+
+# Notebooks
+jupyter>=1.0
+ipykernel>=6.29
+
+# Phase 2: PatchCore anomaly detection and metrics
+anomalib>=2.9,<3
+scipy>=1.11
+scikit-learn>=1.4
+
+# Testing
+pytest>=8.0
+
+# Later phases (uncomment when you reach them)
+# pydantic>=2.7     # Phase 4: report schemas
+# ollama            # Phase 4: Qwen2.5-VL client
+# faiss-cpu         # Phase 5: reference image search
+# fastapi uvicorn python-multipart gradio  # Phase 6
+# mlflow            # Phase 7
