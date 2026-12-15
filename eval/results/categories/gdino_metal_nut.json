@@ -1,0 +1,16 @@
+{
+  "category": "metal_nut",
+  "model": "IDEA-Research/grounding-dino-base",
+  "prompt": "scratch. crack. dent. hole. stain. broken part. defect.",
+  "n_test": 115,
+  "boxes_kept": 2542,
+  "boxes_dropped_too_big": 523,
+  "infer_ms_per_image": 879.6,
+  "image_auroc": 0.5161290322580645,
+  "pixel_auroc": 0.7054388877347,
+  "pro": 0.48055180456600566,
+  "pixel_threshold": 0.11439396440982819,
+  "pixel_f1_heldout": 0.3543655409448774,
+  "pixel_iou_heldout": 0.21533672863677403,
+  "image_f1_heldout": 0.8400000000000001
+}

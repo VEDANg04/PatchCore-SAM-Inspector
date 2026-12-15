@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "args": {
+      "categories": "['bottle', 'metal_nut', 'screw']",
+      "coreset_ratio": "0.1",
+      "image_size": "256",
+      "batch_size": "8",
+      "num_workers": "0",
+      "device": "None",
+      "seed": "0",
+      "out": "/Users/vedangkimmatkar/Developer/Code/Projects/PatchCore-SAM Inspector/eval/results"
+    },
+    "python": "3.14.2",
+    "torch": "2.15.0"
+  },
+  "results": [
+    {
+      "category": "bottle",
+      "device": "mps",
+      "n_train": 209,
+      "n_test": 83,
+      "n_defective": 63,
+      "memory_bank": 21401,
+      "train_seconds": 640.4,
+      "infer_ms_per_image": 106.5,
+      "image_auroc": 1.0,
+      "pixel_auroc": 0.9853943254098463,
+      "pro": 0.9432646479557718,
+      "pixel_threshold": 37.25103759765625,
+      "pixel_f1_tune": 0.7239998958527047,
+      "pixel_f1_heldout": 0.7275250707662118,
+      "pixel_iou_heldout": 0.5717402001816143,
+      "image_threshold": 35.22178268432617,
+      "image_f1_heldout": 1.0,
+      "image_precision_heldout": 1.0,
+      "image_recall_heldout": 1.0,
+      "pixel_auroc_by_type": {
+        "broken_large": 0.9918488936152492,
+        "broken_small": 0.996962647580879,
+        "contamination": 0.986504156280315
+      }
+    },
+    {
+      "category": "metal_nut",
+      "device": "mps",
+      "n_train": 220,
+      "n_test": 115,
+      "n_defective": 93,
+      "memory_bank": 22528,
+      "train_seconds": 856.0,
+      "infer_ms_per_image": 96.8,
+      "image_auroc": 0.9980449657869013,
+      "pixel_auroc": 0.9865691774277399,
+      "pro": 0.9408307148351436,
+      "pixel_threshold": 38.34478759765625,
+      "pixel_f1_tune": 0.8395321425874149,
+      "pixel_f1_heldout": 0.8378698373123014,
+      "pixel_iou_heldout": 0.7209776186985208,
+      "image_threshold": 41.38408660888672,
+      "image_f1_heldout": 1.0,
+      "image_precision_heldout": 1.0,
+      "image_recall_heldout": 1.0,
+      "pixel_auroc_by_type": {
+        "bent": 0.9963227585498303,
+        "color": 0.9901337959221336,
+        "flip": 0.9841385209664695,
+        "scratch": 0.983113923793093
+      }
+    },
+    {
+      "category": "screw",
+      "device": "mps",
+      "n_train": 320,
+      "n_test": 160,
+      "n_defective": 119,
+      "memory_bank": 32768,
+      "train_seconds": 1759.4,
+      "infer_ms_per_image": 139.2,
+      "image_auroc": 0.970895675343308,
+      "pixel_auroc": 0.9888262119513498,
+      "pro": 0.941374223065735,
+      "pixel_threshold": 34.46202087402344,
+      "pixel_f1_tune": 0.39390037173790277,
+      "pixel_f1_heldout": 0.34725880551301685,
+      "pixel_iou_heldout": 0.21011081872428747,
+      "image_threshold": 31.606552124023438,
+      "image_f1_heldout": 0.9243697478991596,
+      "image_precision_heldout": 0.9482758620689655,
+      "image_recall_heldout": 0.9016393442622951,
+      "pixel_auroc_by_type": {
+        "manipulated_front": 0.9902475499673536,
+        "scratch_head": 0.995699342449258,
+        "scratch_neck": 0.998640857064952,
+        "thread_side": 0.9799521204949737,
+        "thread_top": 0.9958333319169247
+      }
+    }
+  ]
+}

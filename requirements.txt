@@ -19,6 +19,7 @@ ipykernel>=6.29
 
 # Phase 2: PatchCore anomaly detection and metrics
 anomalib>=2.9,<3
+transformers>=4.51  # Grounding DINO zero-shot baseline
 scipy>=1.11
 scikit-learn>=1.4
 

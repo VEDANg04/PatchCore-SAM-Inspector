@@ -1,0 +1,28 @@
+{
+  "category": "metal_nut",
+  "device": "mps",
+  "n_train": 220,
+  "n_test": 115,
+  "n_defective": 93,
+  "memory_bank": 22528,
+  "train_seconds": 856.0,
+  "infer_ms_per_image": 96.8,
+  "image_auroc": 0.9980449657869013,
+  "pixel_auroc": 0.9865691774277399,
+  "pro": 0.9408307148351436,
+  "pixel_threshold": 38.34478759765625,
+  "pixel_f1_tune": 0.8395321425874149,
+  "pixel_f1_heldout": 0.8378698373123014,
+  "pixel_iou_heldout": 0.7209776186985208,
+  "image_threshold": 41.38408660888672,
+  "image_f1_heldout": 1.0,
+  "image_precision_heldout": 1.0,
+  "image_recall_heldout": 1.0,
+  "pixel_auroc_by_type": {
+    "bent": 0.9963227585498303,
+    "color": 0.9901337959221336,
+    "flip": 0.9841385209664695,
+    "scratch": 0.983113923793093
+  },
+  "coreset_ratio": 0.1
+}

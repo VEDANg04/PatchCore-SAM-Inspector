@@ -1,0 +1,29 @@
+{
+  "category": "screw",
+  "device": "mps",
+  "n_train": 320,
+  "n_test": 160,
+  "n_defective": 119,
+  "memory_bank": 32768,
+  "train_seconds": 1759.4,
+  "infer_ms_per_image": 139.2,
+  "image_auroc": 0.970895675343308,
+  "pixel_auroc": 0.9888262119513498,
+  "pro": 0.941374223065735,
+  "pixel_threshold": 34.46202087402344,
+  "pixel_f1_tune": 0.39390037173790277,
+  "pixel_f1_heldout": 0.34725880551301685,
+  "pixel_iou_heldout": 0.21011081872428747,
+  "image_threshold": 31.606552124023438,
+  "image_f1_heldout": 0.9243697478991596,
+  "image_precision_heldout": 0.9482758620689655,
+  "image_recall_heldout": 0.9016393442622951,
+  "pixel_auroc_by_type": {
+    "manipulated_front": 0.9902475499673536,
+    "scratch_head": 0.995699342449258,
+    "scratch_neck": 0.998640857064952,
+    "thread_side": 0.9799521204949737,
+    "thread_top": 0.9958333319169247
+  },
+  "coreset_ratio": 0.1
+}

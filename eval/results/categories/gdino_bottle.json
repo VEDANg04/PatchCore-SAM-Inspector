@@ -1,0 +1,16 @@
+{
+  "category": "bottle",
+  "model": "IDEA-Research/grounding-dino-base",
+  "prompt": "scratch. crack. dent. hole. stain. broken part. defect.",
+  "n_test": 83,
+  "boxes_kept": 1345,
+  "boxes_dropped_too_big": 399,
+  "infer_ms_per_image": 924.1,
+  "image_auroc": 0.6380952380952382,
+  "pixel_auroc": 0.7926829852905347,
+  "pro": 0.39771135819373826,
+  "pixel_threshold": 0.37389737367630005,
+  "pixel_f1_heldout": 0.21945239793221147,
+  "pixel_iou_heldout": 0.12324994719453533,
+  "image_f1_heldout": 0.8648648648648648
+}

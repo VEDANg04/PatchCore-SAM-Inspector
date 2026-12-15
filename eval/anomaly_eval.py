@@ -15,6 +15,11 @@ What it does for each category:
     5. Saves the model and thresholds to models/patchcore/<category>.pt.
 
 Outputs: eval/results/anomaly_table.md and eval/results/anomaly_metrics.json.
+
+Pausing and resuming: each category's metrics are saved to eval/results/categories/<category>.json
+as soon as it finishes, and finished categories are skipped on the next run. If a category's
+model (models/patchcore/<category>.pt) exists but its metrics don't, the model is loaded instead
+of rebuilt, which skips the slow coreset step. Pass --retrain to rebuild everything.
 """
 
 from __future__ import annotations
@@ -55,14 +60,24 @@ def evaluate_category(category: str, args: argparse.Namespace) -> dict:
     train = MVTecAD(category, "train", image_size=args.image_size)
     test = MVTecAD(category, "test", image_size=args.image_size)
 
-    det = PatchCoreDetector(coreset_ratio=args.coreset_ratio, device=args.device)
-    print(f"device={det.device}  train={len(train)}  test={len(test)}")
-
-    t0 = time.perf_counter()
-    loader = DataLoader(train, batch_size=args.batch_size, num_workers=args.num_workers)
-    det.fit(batch["image"] for batch in loader)
-    train_s = time.perf_counter() - t0
-    print(f"memory bank: {det.memory_bank_size} patches, built in {train_s:.1f}s")
+    model_path = REPO / "models" / "patchcore" / f"{category}.pt"
+    if model_path.exists() and not args.retrain:
+        det = PatchCoreDetector.load(model_path, device=args.device)
+        if det.config["coreset_ratio"] != args.coreset_ratio:
+            raise SystemExit(
+                f"{model_path} was built with coreset {det.config['coreset_ratio']}, not {args.coreset_ratio}. "
+                "Pass --retrain to rebuild it."
+            )
+        train_s = None
+        print(f"device={det.device}  loaded saved memory bank ({det.memory_bank_size} patches) from {model_path}")
+    else:
+        det = PatchCoreDetector(coreset_ratio=args.coreset_ratio, device=args.device)
+        print(f"device={det.device}  train={len(train)}  test={len(test)}")
+        t0 = time.perf_counter()
+        loader = DataLoader(train, batch_size=args.batch_size, num_workers=args.num_workers)
+        det.fit(batch["image"] for batch in loader)
+        train_s = round(time.perf_counter() - t0, 1)
+        print(f"memory bank: {det.memory_bank_size} patches, built in {train_s}s")
 
     scores, heatmaps, masks, labels, types = [], [], [], [], []
     t0 = time.perf_counter()
@@ -86,7 +101,8 @@ def evaluate_category(category: str, args: argparse.Namespace) -> dict:
         "n_test": len(test),
         "n_defective": int(labels.sum()),
         "memory_bank": det.memory_bank_size,
-        "train_seconds": round(train_s, 1),
+        "coreset_ratio": det.config["coreset_ratio"],
+        "train_seconds": train_s,
         "infer_ms_per_image": round(infer_ms, 1),
         "image_auroc": image_auroc(labels, scores),
         "pixel_auroc": pixel_auroc(masks, heatmaps),
@@ -118,7 +134,7 @@ def evaluate_category(category: str, args: argparse.Namespace) -> dict:
     )
 
     det.image_threshold, det.pixel_threshold = img_t, pix_t
-    det.save(REPO / "models" / "patchcore" / f"{category}.pt")
+    det.save(model_path)
     print(
         f"image AUROC {result['image_auroc']:.3f}  pixel AUROC {result['pixel_auroc']:.3f}  "
         f"PRO {result['pro']:.3f}  held-out pixel F1 {pix_held['f1']:.3f} IoU {pix_held['iou']:.3f}"
@@ -148,7 +164,8 @@ def write_table(results: list[dict], args: argparse.Namespace, out_dir: Path) ->
         lines.append(
             f"| {r['category']} | {pct(r['image_auroc'])} | {pct(r['pixel_auroc'])} | {pct(r['pro'])} | "
             f"{r['pixel_threshold']:.2f} | {pct(r['pixel_f1_heldout'])} | {pct(r['pixel_iou_heldout'])} | "
-            f"{pct(r['image_f1_heldout'])} | {r['train_seconds']} | {r['infer_ms_per_image']} |"
+            f"{pct(r['image_f1_heldout'])} | {r['train_seconds'] if r['train_seconds'] is not None else 'n/a'} | "
+            f"{r['infer_ms_per_image']} |"
         )
     mean = {k: np.mean([r[k] for r in results]) for k in ("image_auroc", "pixel_auroc", "pro", "pixel_f1_heldout", "pixel_iou_heldout", "image_f1_heldout")}
     lines.append(
@@ -173,14 +190,26 @@ def main() -> None:
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--device", default=None, help="mps, cuda or cpu (default: fastest available)")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--retrain", action="store_true", help="rebuild models and metrics even if saved")
     parser.add_argument("--out", type=Path, default=REPO / "eval" / "results")
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
     args.out.mkdir(parents=True, exist_ok=True)
+    per_cat = args.out / "categories"
+    per_cat.mkdir(exist_ok=True)
     results = []
     for category in args.categories:
-        results.append(evaluate_category(category, args))
+        done = per_cat / f"{category}.json"
+        if done.exists() and not args.retrain:
+            r = json.loads(done.read_text())
+            if r.get("coreset_ratio") == args.coreset_ratio:
+                print(f"\n=== {category} === already done, using {done}")
+                results.append(r)
+                continue
+        r = evaluate_category(category, args)
+        done.write_text(json.dumps(r, indent=2))
+        results.append(r)
 
     meta = {"args": {k: str(v) for k, v in vars(args).items()}, "python": platform.python_version(), "torch": torch.__version__}
     (args.out / "anomaly_metrics.json").write_text(json.dumps({"meta": meta, "results": results}, indent=2))

@@ -1,0 +1,16 @@
+{
+  "category": "screw",
+  "model": "IDEA-Research/grounding-dino-base",
+  "prompt": "scratch. crack. dent. hole. stain. broken part. defect.",
+  "n_test": 160,
+  "boxes_kept": 8354,
+  "boxes_dropped_too_big": 208,
+  "infer_ms_per_image": 910.2,
+  "image_auroc": 0.5775773724123796,
+  "pixel_auroc": 0.8106320549464334,
+  "pro": 0.45414330437832495,
+  "pixel_threshold": 0.5657948851585388,
+  "pixel_f1_heldout": 0.004327206009623706,
+  "pixel_iou_heldout": 0.0021682943329459315,
+  "image_f1_heldout": 0.8531468531468531
+}
