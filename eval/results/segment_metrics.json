@@ -1,0 +1,227 @@
+[
+  {
+    "category": "bottle",
+    "model": "facebook/sam2.1-hiera-small",
+    "chosen": {
+      "fallback": false,
+      "prompt": "box",
+      "pick": "sam_score"
+    },
+    "tune_iou_by_config": {
+      "fallback=False, box, sam_score": 0.522130178486396,
+      "fallback=False, box, agreement": 0.481056569076129,
+      "fallback=False, point, sam_score": 0.22317260488510074,
+      "fallback=False, point, agreement": 0.3507640244021031,
+      "fallback=False, box+point, sam_score": 0.5011545633572089,
+      "fallback=False, box+point, agreement": 0.49773675180292654,
+      "fallback=True, box, sam_score": 0.522130178486396,
+      "fallback=True, box, agreement": 0.481056569076129,
+      "fallback=True, point, sam_score": 0.22317260488510074,
+      "fallback=True, point, agreement": 0.3507640244021031,
+      "fallback=True, box+point, sam_score": 0.5011545633572089,
+      "fallback=True, box+point, agreement": 0.49773675180292654
+    },
+    "sam_ms_per_prompted_image_all_settings": 340.1,
+    "heldout": {
+      "patchcore": {
+        "precision": 0.6498601701023498,
+        "recall": 0.8262731125089811,
+        "f1": 0.7275250707662118,
+        "iou": 0.5717402001816143,
+        "region_overlap": 0.813367376534963
+      },
+      "fallback": {
+        "precision": 0.6498601701023498,
+        "recall": 0.8262731125089811,
+        "f1": 0.7275250707662118,
+        "iou": 0.5717402001816143,
+        "region_overlap": 0.813367376534963
+      },
+      "sam2": {
+        "precision": 0.7752778366592981,
+        "recall": 0.7508027976949808,
+        "f1": 0.7628440537822638,
+        "iou": 0.6166110716393107,
+        "region_overlap": 0.7513827798886528
+      }
+    },
+    "heldout_iou_by_type": {
+      "broken_large": {
+        "patchcore": 0.6483117652660649,
+        "fallback": 0.6483117652660649,
+        "sam2": 0.5183015262782292
+      },
+      "broken_small": {
+        "patchcore": 0.5615237633071487,
+        "fallback": 0.5615237633071487,
+        "sam2": 0.8255049430017501
+      },
+      "contamination": {
+        "patchcore": 0.4726677483738495,
+        "fallback": 0.4726677483738495,
+        "sam2": 0.6876496219623512
+      }
+    },
+    "good_images_with_mask": {
+      "patchcore": 0,
+      "fallback": 0,
+      "sam2": 0
+    },
+    "n_good_heldout": 10
+  },
+  {
+    "category": "metal_nut",
+    "model": "facebook/sam2.1-hiera-small",
+    "chosen": {
+      "fallback": false,
+      "prompt": "box",
+      "pick": "sam_score"
+    },
+    "tune_iou_by_config": {
+      "fallback=False, box, sam_score": 0.8849405890984574,
+      "fallback=False, box, agreement": 0.8176895843869931,
+      "fallback=False, point, sam_score": 0.4521254066142586,
+      "fallback=False, point, agreement": 0.8089241632940939,
+      "fallback=False, box+point, sam_score": 0.866644228709803,
+      "fallback=False, box+point, agreement": 0.8425662066393137,
+      "fallback=True, box, sam_score": 0.8849405890984574,
+      "fallback=True, box, agreement": 0.8176895843869931,
+      "fallback=True, point, sam_score": 0.4521254066142586,
+      "fallback=True, point, agreement": 0.8089241632940939,
+      "fallback=True, box+point, sam_score": 0.866644228709803,
+      "fallback=True, box+point, agreement": 0.8425662066393137
+    },
+    "sam_ms_per_prompted_image_all_settings": 341.6,
+    "heldout": {
+      "patchcore": {
+        "precision": 0.802870926367982,
+        "recall": 0.8760591855760812,
+        "f1": 0.8378698373123014,
+        "iou": 0.7209776186985208,
+        "region_overlap": 0.7653970029616843
+      },
+      "fallback": {
+        "precision": 0.802870926367982,
+        "recall": 0.8760591855760812,
+        "f1": 0.8378698373123014,
+        "iou": 0.7209776186985208,
+        "region_overlap": 0.7653970029616843
+      },
+      "sam2": {
+        "precision": 0.9304236318038431,
+        "recall": 0.9298934319031826,
+        "f1": 0.930158456298668,
+        "iou": 0.8694357232386,
+        "region_overlap": 0.7508826263070952
+      }
+    },
+    "heldout_iou_by_type": {
+      "bent": {
+        "patchcore": 0.43423725370708915,
+        "fallback": 0.43423725370708915,
+        "sam2": 0.7524997706632419
+      },
+      "color": {
+        "patchcore": 0.4906280598685131,
+        "fallback": 0.4906280598685131,
+        "sam2": 0.6108024691358025
+      },
+      "flip": {
+        "patchcore": 0.8072852525538491,
+        "fallback": 0.8072852525538491,
+        "sam2": 0.9347411961818882
+      },
+      "scratch": {
+        "patchcore": 0.4335692556031539,
+        "fallback": 0.4335692556031539,
+        "sam2": 0.5504037214227635
+      }
+    },
+    "good_images_with_mask": {
+      "patchcore": 1,
+      "fallback": 1,
+      "sam2": 1
+    },
+    "n_good_heldout": 11
+  },
+  {
+    "category": "screw",
+    "model": "facebook/sam2.1-hiera-small",
+    "chosen": {
+      "fallback": false,
+      "prompt": "point",
+      "pick": "sam_score"
+    },
+    "tune_iou_by_config": {
+      "fallback=False, box, sam_score": 0.2930782354374848,
+      "fallback=False, box, agreement": 0.2637297510865271,
+      "fallback=False, point, sam_score": 0.34660130718954246,
+      "fallback=False, point, agreement": 0.2908113917248791,
+      "fallback=False, box+point, sam_score": 0.32139340226489416,
+      "fallback=False, box+point, agreement": 0.2713162251655629,
+      "fallback=True, box, sam_score": 0.1377392706024582,
+      "fallback=True, box, agreement": 0.12985443270797203,
+      "fallback=True, point, sam_score": 0.1039554816068008,
+      "fallback=True, point, agreement": 0.11243070848204116,
+      "fallback=True, box+point, sam_score": 0.1463453815261044,
+      "fallback=True, box+point, agreement": 0.13682899580593763
+    },
+    "sam_ms_per_prompted_image_all_settings": 334.5,
+    "heldout": {
+      "patchcore": {
+        "precision": 0.3056559012239176,
+        "recall": 0.40197121179890805,
+        "f1": 0.34725880551301685,
+        "iou": 0.21011081872428747,
+        "region_overlap": 0.3207066164006816
+      },
+      "fallback": {
+        "precision": 0.14949285384970032,
+        "recall": 0.5517974898957668,
+        "f1": 0.23525143971341766,
+        "iou": 0.13330592527879132,
+        "region_overlap": 0.5138842792286319
+      },
+      "sam2": {
+        "precision": 0.2988399298108793,
+        "recall": 0.43473019924838685,
+        "f1": 0.3541985614835783,
+        "iou": 0.21521342319573153,
+        "region_overlap": 0.3449850447136702
+      }
+    },
+    "heldout_iou_by_type": {
+      "manipulated_front": {
+        "patchcore": 0.1438825448613377,
+        "fallback": 0.11207464324917672,
+        "sam2": 0.16859279401767505
+      },
+      "scratch_head": {
+        "patchcore": 0.10991491578399028,
+        "fallback": 0.12533867357757097,
+        "sam2": 0.09769878775426341
+      },
+      "scratch_neck": {
+        "patchcore": 0.2778395748362378,
+        "fallback": 0.2242785720550829,
+        "sam2": 0.28642876453095434
+      },
+      "thread_side": {
+        "patchcore": 0.042455911169170475,
+        "fallback": 0.06317158305386353,
+        "sam2": 0.056716417910447764
+      },
+      "thread_top": {
+        "patchcore": 0.31653340948029696,
+        "fallback": 0.31653340948029696,
+        "sam2": 0.4208231600976631
+      }
+    },
+    "good_images_with_mask": {
+      "patchcore": 0,
+      "fallback": 3,
+      "sam2": 0
+    },
+    "n_good_heldout": 21
+  }
+]
