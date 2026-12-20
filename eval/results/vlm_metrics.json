@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "model": "qwen2.5vl:7b",
+    "split": "held-out",
+    "limit": null
+  },
+  "results": [
+    {
+      "category": "bottle",
+      "n_defective": 32,
+      "n_flagged": 32,
+      "n_good": 10,
+      "accuracy_flagged": 0.6875,
+      "accuracy_end_to_end": 0.6875,
+      "always_guess": 0.34375,
+      "confusion": {
+        "broken_large": {
+          "broken_large": 2,
+          "contamination": 4,
+          "broken_small": 4
+        },
+        "broken_small": {
+          "broken_small": 10,
+          "contamination": 1
+        },
+        "contamination": {
+          "contamination": 10,
+          "broken_large": 1
+        }
+      },
+      "decisions_defective": {
+        "reject": 32
+      },
+      "decisions_good": {
+        "accept": 10
+      },
+      "seconds_per_photo": 22.3,
+      "vlm_answers_needing_retry": 0
+    },
+    {
+      "category": "metal_nut",
+      "n_defective": 48,
+      "n_flagged": 48,
+      "n_good": 11,
+      "accuracy_flagged": 0.7083333333333334,
+      "accuracy_end_to_end": 0.7083333333333334,
+      "always_guess": 0.2708333333333333,
+      "confusion": {
+        "bent": {
+          "bent": 9,
+          "scratch": 4
+        },
+        "color": {
+          "color": 7,
+          "scratch": 4
+        },
+        "flip": {
+          "flip": 12
+        },
+        "scratch": {
+          "scratch": 6,
+          "bent": 2,
+          "color": 4
+        }
+      },
+      "decisions_defective": {
+        "reject": 29,
+        "accept": 19
+      },
+      "decisions_good": {
+        "accept": 11
+      },
+      "seconds_per_photo": 29.8,
+      "vlm_answers_needing_retry": 0
+    },
+    {
+      "category": "screw",
+      "n_defective": 61,
+      "n_flagged": 55,
+      "n_good": 21,
+      "accuracy_flagged": 0.4727272727272727,
+      "accuracy_end_to_end": 0.4262295081967213,
+      "always_guess": 0.21311475409836064,
+      "confusion": {
+        "manipulated_front": {
+          "scratch_neck": 6,
+          "thread_side": 3,
+          "none": 2,
+          "manipulated_front": 1
+        },
+        "scratch_head": {
+          "scratch_head": 8,
+          "thread_side": 1,
+          "scratch_neck": 2,
+          "none": 1
+        },
+        "scratch_neck": {
+          "scratch_neck": 12,
+          "thread_side": 1
+        },
+        "thread_side": {
+          "none": 2,
+          "thread_side": 5,
+          "scratch_neck": 5
+        },
+        "thread_top": {
+          "thread_side": 6,
+          "none": 1,
+          "scratch_neck": 4,
+          "manipulated_front": 1
+        }
+      },
+      "decisions_defective": {
+        "reject": 37,
+        "review": 16,
+        "accept": 8
+      },
+      "decisions_good": {
+        "accept": 18,
+        "review": 3
+      },
+      "seconds_per_photo": 21.2,
+      "vlm_answers_needing_retry": 0
+    }
+  ]
+}
