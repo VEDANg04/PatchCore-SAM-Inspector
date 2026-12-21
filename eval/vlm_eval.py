@@ -7,7 +7,8 @@ Run from the repo root, with the Ollama app open:
 
 Every photo goes through the whole pipeline (PatchCore -> SAM 2 -> VLM -> rules). Its report is saved
 in results/reports/, and photos that already have one are skipped, so you can stop and rerun. Pass
---redo after changing the prompt or the rules.
+--redo after changing the prompt. After changing only the rules, just rerun: saved reports are graded
+again with the current rules, which takes seconds.
 
 The type given to a photo is the type of its largest defect. Two accuracies are reported:
     named correctly    out of the defective photos that PatchCore flagged (judges the VLM)
@@ -27,12 +28,12 @@ from pathlib import Path
 
 from anomaly_eval import stratified_halves
 from inspector.data import CATEGORIES, MVTecAD
-from inspector.pipeline import Inspector
-from inspector.schemas import InspectionReport
+from inspector.pipeline import Inspector, regrade
 from inspector.segment import Sam2Segmenter
 from inspector.vlm import DEFAULT_MODEL, DefectDescriber
 
 REPO = Path(__file__).resolve().parents[1]
+TIMING = ("seconds_per_photo", "vlm_answers_needing_retry")
 
 
 def choose_images(types: list[str], args: argparse.Namespace) -> list[int]:
@@ -125,6 +126,12 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
 
     segmenter, describer = Sam2Segmenter(), DefectDescriber(args.model)
+    meta = {"model": args.model, "split": args.split, "limit": args.limit}
+    metrics_path, previous = args.out / "vlm_metrics.json", {}
+    if metrics_path.exists():
+        saved_run = json.loads(metrics_path.read_text())
+        if saved_run["meta"] == meta:
+            previous = {r["category"]: r for r in saved_run["results"]}
     results = []
     for category in args.categories:
         print(f"\n=== {category} ===", flush=True)
@@ -136,7 +143,8 @@ def main() -> None:
             out_dir = args.reports / args.model.replace(":", "-") / category / sample.defect_type
             saved = out_dir / f"{sample.image_path.stem}.json"
             if saved.exists() and not args.redo:
-                report = InspectionReport.model_validate_json(saved.read_text())
+                report = regrade(json.loads(saved.read_text()))
+                saved.write_text(report.model_dump_json(indent=2))
             else:
                 inspector = inspector or Inspector(category, segmenter=segmenter, describer=describer)
                 report = inspector.inspect(sample.image_path, out_dir)
@@ -148,9 +156,10 @@ def main() -> None:
         if done_now:
             result["seconds_per_photo"] = round((time.perf_counter() - t0) / done_now, 1)
             result["vlm_answers_needing_retry"] = sum(a > 1 for a in inspector.vlm_attempts)
+        elif category in previous:  # nothing was run now, so keep the measured speed
+            result.update({k: previous[category][k] for k in TIMING if k in previous[category]})
         results.append(result)
-    meta = {"model": args.model, "split": args.split, "limit": args.limit}
-    (args.out / "vlm_metrics.json").write_text(json.dumps({"meta": meta, "results": results}, indent=2))
+    metrics_path.write_text(json.dumps({"meta": meta, "results": results}, indent=2))
     path = write_table(results, args)
     print(f"\nWrote {path}\n\n{path.read_text()}")
 

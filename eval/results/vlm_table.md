@@ -13,8 +13,8 @@
 | Category | Defective photos | Good photos |
 |---|---|---|
 | bottle | reject 32 | accept 10 |
-| metal_nut | reject 29, accept 19 | accept 11 |
-| screw | reject 37, review 16, accept 8 | accept 18, review 3 |
+| metal_nut | reject 29, review 19 | accept 11 |
+| screw | reject 37, review 18, accept 6 | accept 18, review 3 |
 
 ## What each defect was called
 

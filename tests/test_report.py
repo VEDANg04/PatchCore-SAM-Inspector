@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 from pydantic import ValidationError
 
-from inspector.pipeline import Inspector, grid_region, mask_box
+from inspector.pipeline import Inspector, grid_region, mask_box, regrade
 from inspector.schemas import (
     CATEGORY_SPECS,
     DEFECT_TYPES,
@@ -138,6 +138,18 @@ def test_report_for_a_defective_part(tmp_path):
 def test_good_part_never_calls_the_vlm(tmp_path):
     report = run(tmp_path, 1.0, blob(9))
     assert report.defects == [] and report.decision == Decision.ACCEPT
+
+
+def test_flagged_part_with_a_harmless_defect_is_reviewed_not_accepted(tmp_path):
+    report = run(tmp_path, 20.0, blob(9), answer("scratch"))
+    assert report.defects[0].recommended_action == Action.ACCEPT
+    assert report.decision == Decision.REVIEW and "checked by a person" in report.decision_reason
+
+
+def test_regrade_updates_an_old_verdict(tmp_path):
+    report = run(tmp_path, 20.0, blob(9), answer("scratch"))
+    old = {**report.model_dump(mode="json"), "decision": "accept", "decision_reason": "old rule"}
+    assert regrade(old) == report
 
 
 def test_flagged_part_without_a_clear_blob_goes_to_a_person(tmp_path):

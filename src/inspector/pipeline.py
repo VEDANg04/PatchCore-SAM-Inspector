@@ -65,11 +65,33 @@ def explain(decision: Decision, defects: list[Defect], flagged: bool) -> str:
         return "Nothing unusual found."
     if not defects:
         return "The photo looks unusual, but no defect could be located."
-    worst = {Decision.REJECT: (Action.SCRAP, Action.REWORK), Decision.REVIEW: (Action.MANUAL_REVIEW,)}
-    chosen = [d for d in defects if d.recommended_action in worst.get(decision, (Action.ACCEPT,))]
+    worst = (Action.SCRAP, Action.REWORK) if decision == Decision.REJECT else (Action.MANUAL_REVIEW,)
+    chosen = [d for d in defects if d.recommended_action in worst]
+    if not chosen:
+        names = ", ".join(d.defect_type for d in defects)
+        return f"Only minor defects found ({names}), but flagged parts are always checked by a person."[:300]
     return "; ".join(
         f"{d.defect_type} ({d.severity.value}): {d.recommended_action.value}" for d in chosen
     )[:300]
+
+
+def regrade(data: dict) -> InspectionReport:
+    """Apply the current rules to a saved report (its JSON as a dict) without running any model."""
+    defects = []
+    for d in data["defects"]:
+        severity, action, rule = grade(
+            data["category"],
+            d["defect_type"],
+            d["location"]["mask"]["area_fraction"],
+            d["confidence"],
+            weak_region=d["rule"].endswith(".weak_region"),
+        )
+        defects.append(Defect.model_validate({**d, "severity": severity, "recommended_action": action, "rule": rule}))
+    flagged = data["image_anomaly_score"] > data["anomaly_threshold"]
+    decision = decide(defects, flagged)
+    return InspectionReport.model_validate(
+        {**data, "defects": defects, "decision": decision, "decision_reason": explain(decision, defects, flagged)}
+    )
 
 
 class Inspector:

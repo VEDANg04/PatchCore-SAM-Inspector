@@ -59,7 +59,7 @@ class Severity(str, Enum):
 class Action(str, Enum):
     """What to do with the part because of one defect."""
 
-    ACCEPT = "accept"            # ship it; log the defect
+    ACCEPT = "accept"            # harmless by the rules; the flagged part still gets a review
     REWORK = "rework"            # fixable (clean, re-orient); inspect again after
     SCRAP = "scrap"              # throw away
     MANUAL_REVIEW = "manual_review"  # a person must look: unknown type or low confidence
@@ -343,14 +343,15 @@ def grade(
 
 
 def decide(defects: list[Defect], flagged: bool) -> Decision:
-    """Whole-part verdict. Worst action wins: scrap / rework > manual_review > accept.
+    """Whole-part verdict: reject if any defect needs scrap or rework, otherwise review if flagged.
 
-    An image that PatchCore flags but where no defect was located is never accepted silently.
+    A part that PatchCore flags is never accepted automatically, even when every defect found looks
+    harmless: the VLM may have named it wrongly (it called some bent nuts "scratch"). A person decides.
     GUESS: rework counts as reject (the part does not ship as is).
     """
     actions = {d.recommended_action for d in defects}
     if Action.SCRAP in actions or Action.REWORK in actions:
         return Decision.REJECT
-    if Action.MANUAL_REVIEW in actions or (flagged and not defects):
+    if flagged or Action.MANUAL_REVIEW in actions:
         return Decision.REVIEW
     return Decision.ACCEPT
