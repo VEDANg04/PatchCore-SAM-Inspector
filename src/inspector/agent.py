@@ -19,7 +19,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from inspector.pipeline import Inspector
+from inspector.pipeline import Inspector, LocatedPart
 from inspector.references import DinoEmbedder, ReferenceIndex
 from inspector.schemas import InspectionReport
 from inspector.tools import TOOL_SPECS, Toolbox
@@ -72,7 +72,10 @@ class InspectionAgent:
 
     def run(self, image_path: str | Path, out_dir: str | Path) -> AgentRun:
         """Writes <name>.json (report), <name>_trace.json (what the agent did) and the mask PNGs."""
-        part = self.inspector.locate(image_path, out_dir)
+        return self.run_part(self.inspector.locate(image_path, out_dir))
+
+    def run_part(self, part: LocatedPart) -> AgentRun:
+        """The agent loop, for a part that has already been through PatchCore and SAM 2."""
         if not part.flagged:  # nothing unusual: nothing to investigate
             return AgentRun(self.inspector.write_report(part, []), [], [], True)
 

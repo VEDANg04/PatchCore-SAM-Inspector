@@ -119,6 +119,7 @@ class LocatedPart:
     score: float
     threshold: float
     areas: list[SuspiciousArea] = field(default_factory=list)
+    heatmap: np.ndarray | None = None  # 256x256 anomaly scores, for display
 
     @property
     def flagged(self) -> bool:
@@ -138,7 +139,10 @@ class Inspector:
 
     def inspect(self, image_path: str | Path, out_dir: str | Path) -> InspectionReport:
         """Writes <name>.json and one mask PNG per defect to out_dir, and returns the report."""
-        part = self.locate(image_path, out_dir)
+        return self.finish(self.locate(image_path, out_dir))
+
+    def finish(self, part: LocatedPart) -> InspectionReport:
+        """Describe every suspicious area with the VLM, grade it, and write the report."""
         defects = []
         for area in part.areas:
             answer, attempts = self.describer.describe(
@@ -155,10 +159,10 @@ class Inspector:
         image = Image.open(image_path).convert("RGB")
         out = self.detector.predict(to_model_input(image))
         part = LocatedPart(image_path, out_dir, image, float(out["scores"][0]), self.detector.image_threshold)
+        heatmap = part.heatmap = out["heatmaps"][0]
         if not part.flagged:
             return part
 
-        heatmap = out["heatmaps"][0]
         weak = not (heatmap > self.detector.pixel_threshold).any()
         regions = propose_regions(heatmap, self.detector.pixel_threshold, flagged=True, max_regions=MAX_DEFECTS)
         found = self.segmenter.candidates(image, regions, heatmap.shape, SAM_PROMPT[self.category])
