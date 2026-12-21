@@ -29,6 +29,5 @@ pytest>=8.0
 # Later phases (uncomment when you reach them)
 pydantic>=2.7  # Phase 4: report schemas
 # ollama            # Phase 4: Qwen2.5-VL client (not needed: vlm.py calls Ollama directly)
-# faiss-cpu         # Phase 5: reference image search
 # fastapi uvicorn python-multipart gradio  # Phase 6
 # mlflow            # Phase 7

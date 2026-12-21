@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "agent_model": "llama3.2",
+    "split": "held-out",
+    "limit": 4
+  },
+  "results": [
+    {
+      "category": "bottle",
+      "photos": 6,
+      "flagged": 4,
+      "finished_alone": 3,
+      "first_decision_correct": 2,
+      "reminders_per_photo": 4.2,
+      "tool_errors_per_photo": 1.0,
+      "seconds_per_photo": 76.1,
+      "tools_used": {
+        "compare_with_reference": 4,
+        "describe_defect": 5,
+        "get_category_spec": 4,
+        "submit_decision": 7
+      },
+      "n_paired": 4,
+      "named_correctly": 2,
+      "named_correctly_phase4": 2,
+      "decisions_defective": {
+        "reject": 4
+      },
+      "decisions_good": {
+        "accept": 2
+      }
+    },
+    {
+      "category": "metal_nut",
+      "photos": 6,
+      "flagged": 4,
+      "finished_alone": 4,
+      "first_decision_correct": 2,
+      "reminders_per_photo": 3.8,
+      "tool_errors_per_photo": 0.5,
+      "seconds_per_photo": 75.2,
+      "tools_used": {
+        "compare_with_reference": 4,
+        "describe_defect": 5,
+        "get_category_spec": 4,
+        "submit_decision": 6
+      },
+      "n_paired": 4,
+      "named_correctly": 4,
+      "named_correctly_phase4": 4,
+      "decisions_defective": {
+        "reject": 3,
+        "review": 1
+      },
+      "decisions_good": {
+        "accept": 2
+      }
+    },
+    {
+      "category": "screw",
+      "photos": 6,
+      "flagged": 5,
+      "finished_alone": 4,
+      "first_decision_correct": 2,
+      "reminders_per_photo": 4.0,
+      "tool_errors_per_photo": 1.0,
+      "seconds_per_photo": 71.1,
+      "tools_used": {
+        "compare_with_reference": 5,
+        "describe_defect": 5,
+        "get_category_spec": 5,
+        "submit_decision": 9
+      },
+      "n_paired": 4,
+      "named_correctly": 1,
+      "named_correctly_phase4": 1,
+      "decisions_defective": {
+        "reject": 3,
+        "review": 1
+      },
+      "decisions_good": {
+        "accept": 1,
+        "review": 1
+      }
+    }
+  ]
+}

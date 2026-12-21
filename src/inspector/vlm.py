@@ -107,6 +107,18 @@ def _encode(image: Image.Image) -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
+def ollama_chat(url: str, body: dict, timeout: float) -> dict:
+    """One call to Ollama's chat API. Returns the reply message (its text, and tool calls if any)."""
+    request = urllib.request.Request(f"{url}/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.load(response)["message"]
+    except urllib.error.HTTPError as e:
+        raise OllamaError(f"Ollama refused the request: {e.read().decode(errors='replace')[:300]}") from e
+    except urllib.error.URLError as e:
+        raise OllamaError(f"Cannot reach Ollama at {url}. Open the Ollama app first. ({e.reason})") from e
+
+
 class DefectDescriber:
     def __init__(
         self, model: str = DEFAULT_MODEL, url: str = DEFAULT_URL, retries: int = 2, timeout: float = 300
@@ -121,16 +133,7 @@ class DefectDescriber:
             "stream": False,
             "options": {"temperature": 0, "seed": 0, "num_ctx": 4096, "num_predict": 400},
         }
-        request = urllib.request.Request(
-            f"{self.url}/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"}
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                return json.load(response)["message"]["content"]
-        except urllib.error.HTTPError as e:
-            raise OllamaError(f"Ollama refused the request: {e.read().decode(errors='replace')[:300]}") from e
-        except urllib.error.URLError as e:
-            raise OllamaError(f"Cannot reach Ollama at {self.url}. Open the Ollama app first. ({e.reason})") from e
+        return ollama_chat(self.url, body, self.timeout)["content"]
 
     def describe(
         self,
