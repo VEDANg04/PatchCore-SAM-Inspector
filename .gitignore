@@ -27,3 +27,6 @@ mlruns/
 *.egg-info/
 build/
 .pytest_cache/
+
+# Experiment tracking database
+mlflow.db*

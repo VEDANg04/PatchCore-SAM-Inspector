@@ -8,6 +8,7 @@
       "num_workers": "0",
       "device": "None",
       "seed": "0",
+      "retrain": "False",
       "out": "/Users/vedangkimmatkar/Developer/Code/Projects/PatchCore-SAM Inspector/eval/results"
     },
     "python": "3.14.2",
@@ -38,7 +39,8 @@
         "broken_large": 0.9918488936152492,
         "broken_small": 0.996962647580879,
         "contamination": 0.986504156280315
-      }
+      },
+      "coreset_ratio": 0.1
     },
     {
       "category": "metal_nut",
@@ -65,7 +67,8 @@
         "color": 0.9901337959221336,
         "flip": 0.9841385209664695,
         "scratch": 0.983113923793093
-      }
+      },
+      "coreset_ratio": 0.1
     },
     {
       "category": "screw",
@@ -93,7 +96,8 @@
         "scratch_neck": 0.998640857064952,
         "thread_side": 0.9799521204949737,
         "thread_top": 0.9958333319169247
-      }
+      },
+      "coreset_ratio": 0.1
     }
   ]
 }

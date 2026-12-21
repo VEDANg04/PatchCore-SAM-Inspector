@@ -5,7 +5,7 @@
   "n_test": 115,
   "boxes_kept": 2542,
   "boxes_dropped_too_big": 523,
-  "infer_ms_per_image": 879.6,
+  "infer_ms_per_image": 943.3,
   "image_auroc": 0.5161290322580645,
   "pixel_auroc": 0.7054388877347,
   "pro": 0.48055180456600566,

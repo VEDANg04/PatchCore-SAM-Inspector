@@ -1,0 +1,8 @@
+# Keep the image small: only the code goes in. Data and trained models are mounted by docker-compose.yml.
+*
+!requirements-app.txt
+!src
+!app
+**/__pycache__
+**/*.egg-info
+**/.DS_Store

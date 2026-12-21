@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
 import urllib.error
 import urllib.request
 
@@ -23,7 +24,8 @@ from pydantic import ValidationError
 from inspector.schemas import CATEGORY_SPECS, UNKNOWN, VLMDefectOutput, possible_types, vlm_output_model
 
 DEFAULT_MODEL = "qwen2.5vl:7b"
-DEFAULT_URL = "http://localhost:11434"
+# In Docker, Ollama runs outside the container, so docker-compose.yml sets another address.
+DEFAULT_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 
 # What each name means, as a factory's inspection guide would say it.
 TYPE_HINTS: dict[str, dict[str, str]] = {

@@ -1,0 +1,21 @@
+# Start:  docker compose up --build     then open http://localhost:8000
+# Needs:  Ollama running on this computer with qwen2.5vl:7b, trained models in models/patchcore/,
+#         and the dataset in data/ (for the photos of good parts).
+# Note:   containers cannot use a Mac's GPU, so this is slower than running uvicorn directly.
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"  # only reachable from this computer
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Linux needs this line; Mac and Windows have it built in
+    volumes:
+      - ./models:/srv/models
+      - ./data:/srv/data:ro
+      - ./results:/srv/results
+      - huggingface:/home/inspector/.cache/huggingface  # downloaded models survive restarts
+
+volumes:
+  huggingface:

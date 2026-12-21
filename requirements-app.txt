@@ -1,0 +1,21 @@
+# What the inspector and its web page need to run. Docker and GitHub's test run install only this.
+# For everything (notebooks, tests, experiment tracking), install requirements.txt instead.
+
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+pillow>=10.0
+opencv-python>=4.9
+matplotlib>=3.8
+tqdm>=4.66
+scipy>=1.11
+scikit-learn>=1.4
+
+anomalib>=2.9,<3     # PatchCore
+transformers>=4.56   # Grounding DINO, SAM 2, DINOv2
+pydantic>=2.7        # report schema
+
+fastapi>=0.115       # API
+uvicorn>=0.30
+python-multipart>=0.0.9
+gradio>=6.0,<7       # web page

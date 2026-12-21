@@ -1,6 +1,6 @@
 # PatchCore results on MVTec AD
 
-WideResNet50 (layer2+layer3), coreset 10%, images resized to 256x256, device `mps`. Generated 2026-12-14 21:23 UTC by `eval/anomaly_eval.py`.
+WideResNet50 (layer2+layer3), coreset 10%, images resized to 256x256, device `mps`. Generated 2026-12-21 10:33 UTC by `eval/anomaly_eval.py`.
 
 Threshold-free metrics use the full test set. Thresholds are tuned for best F1 on half of the test set (stratified by defect type) and F1/IoU are reported on the other half.
 

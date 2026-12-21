@@ -21,7 +21,7 @@
       "fallback=True, box+point, sam_score": 0.5011545633572089,
       "fallback=True, box+point, agreement": 0.49773675180292654
     },
-    "sam_ms_per_prompted_image_all_settings": 340.1,
+    "sam_ms_per_prompted_image_all_settings": 393.6,
     "heldout": {
       "patchcore": {
         "precision": 0.6498601701023498,
@@ -91,7 +91,7 @@
       "fallback=True, box+point, sam_score": 0.866644228709803,
       "fallback=True, box+point, agreement": 0.8425662066393137
     },
-    "sam_ms_per_prompted_image_all_settings": 341.6,
+    "sam_ms_per_prompted_image_all_settings": 416.9,
     "heldout": {
       "patchcore": {
         "precision": 0.802870926367982,
@@ -166,7 +166,7 @@
       "fallback=True, box+point, sam_score": 0.1463453815261044,
       "fallback=True, box+point, agreement": 0.13682899580593763
     },
-    "sam_ms_per_prompted_image_all_settings": 334.5,
+    "sam_ms_per_prompted_image_all_settings": 403.8,
     "heldout": {
       "patchcore": {
         "precision": 0.3056559012239176,
