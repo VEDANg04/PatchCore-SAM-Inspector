@@ -201,7 +201,8 @@ def main() -> None:
     results = []
     for category in args.categories:
         done = per_cat / f"{category}.json"
-        if done.exists() and not args.retrain:
+        model_file = REPO / "models" / "patchcore" / f"{category}.pt"  # not in git, so a fresh copy must build it
+        if done.exists() and model_file.exists() and not args.retrain:
             r = json.loads(done.read_text())
             if r.get("coreset_ratio") == args.coreset_ratio:
                 print(f"\n=== {category} === already done, using {done}")
