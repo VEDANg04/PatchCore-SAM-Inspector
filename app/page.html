@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part inspection</title>
+<style>
+/* Looks like the inspection bench it stands for: a grey bench, the photo, and a coloured part tag.
+   Red, yellow and green are used for the verdict only. No fonts or scripts are loaded from the internet. */
+:root {
+  --bench: #d3d5d0; --bench-dark: #b9bcb6; --ink: #1a1c1b; --soft: #4b504d; --paper: #f4f4f1;
+  --reject: #b3261e; --review: #f2c230; --accept: #1f6b43;
+  --din: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bench); color: var(--ink); font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 28px max(4vw, 16px) 56px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+h1, h2, h3, legend, button, .big { font-family: var(--din); }
+h1 { font-size: 30px; line-height: 1.1; margin: 0; }
+header p { margin: 0; color: var(--soft); }
+.bench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+button, .file { font-size: 17px; min-height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+:focus-visible, input:focus-visible + span { outline: 3px solid #1457b8; outline-offset: 2px; }
+
+/* the photo */
+.stage { background: #0f1110; color: #dfe2dd; display: grid; place-items: center; min-height: min(60vh, 560px); position: relative; }
+.stage.over { box-shadow: inset 0 0 0 4px var(--review); }
+.drop { text-align: center; padding: 32px 20px; max-width: 420px; }
+.drop p.big { font-size: 26px; line-height: 1.2; margin: 0 0 6px; color: #fff; }
+.drop p { margin: 0 0 20px; color: #b4b9b3; }
+.file { display: inline-flex; align-items: center; padding: 0 20px; background: var(--paper); color: var(--ink); font-family: var(--din); }
+.file:focus-within { outline: 3px solid #7db1ff; outline-offset: 2px; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pic { position: relative; line-height: 0; }
+.pic img { display: block; max-width: 100%; max-height: 76vh; }
+.pic i { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgb(0 0 0 / .55); pointer-events: none; }
+.pic { overflow: hidden; }
+.views { display: flex; gap: 24px; padding-top: 6px; flex-wrap: wrap; }
+.views button { padding: 0; color: var(--soft); border-bottom: 3px solid transparent; }
+.views button[aria-pressed=true] { color: var(--ink); border-color: var(--ink); }
+.key { margin: 4px 0 0; color: var(--soft); font-size: 14px; }
+
+/* the job */
+fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+legend, h2 { font-size: 19px; margin: 0 0 8px; padding: 0; }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); }
+.parts label + label { border-left: 2px solid var(--ink); }
+.parts input { position: absolute; opacity: 0; }
+.parts span { display: grid; place-items: center; min-height: 48px; font-family: var(--din); font-size: 17px; cursor: pointer; }
+.parts input:checked + span { background: var(--ink); color: var(--paper); }
+.check { display: flex; gap: 10px; margin-bottom: 22px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
+.check small { display: block; font-size: 14px; color: var(--soft); }
+.go { width: 100%; min-height: 56px; font-size: 21px; background: var(--ink); color: var(--paper); }
+.go:disabled { background: var(--bench-dark); color: var(--soft); cursor: not-allowed; }
+.note { background: var(--paper); border-left: 0; padding: 12px 14px; margin: 0 0 20px; }
+.note code { font-size: 14px; }
+.samples { margin-top: 30px; }
+.samples div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.samples button { align-self: start; padding: 0; font: 14px/1.3 "Helvetica Neue", Arial, sans-serif; text-align: left; }
+.samples img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 5px; }
+
+/* the tag */
+.tag { background: var(--paper); clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px); }
+.head { padding: 20px 24px 22px; text-align: center; color: #fff; background: var(--accept); }
+.reject .head { background: var(--reject); }
+.review .head { background: var(--review); color: var(--ink); }
+.hole { width: 26px; height: 26px; border-radius: 50%; background: var(--bench); margin: 0 auto 10px; box-shadow: 0 0 0 7px rgb(0 0 0 / .18); }
+.head .big { font-size: clamp(38px, 5vw, 58px); line-height: 1; margin: 0; }
+.head p { margin: 6px 0 0; }
+.facts { margin: 0; padding: 6px 24px; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--bench-dark); }
+.facts dt { color: var(--soft); } .facts dd { margin: 0; text-align: right; }
+.defects { list-style: none; margin: 0; padding: 0 24px; }
+.defects li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--bench-dark); }
+.defects canvas { width: 84px; height: 84px; background: #0f1110; cursor: zoom-in; }
+.defects h3 { font-size: 20px; line-height: 1.2; margin: 0 0 2px; }
+.defects p { margin: 0; } .defects .said { color: var(--soft); font-size: 15px; margin-top: 4px; }
+.trail { padding: 14px 24px 0; margin: 0; font-size: 15px; }
+.after { display: flex; flex-wrap: wrap; gap: 0 22px; padding: 10px 24px 16px; }
+.after a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
+.again { width: 100%; border: 2px solid var(--ink); margin-top: 18px; min-height: 52px; }
+
+@media (max-width: 820px) {
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .stage { min-height: 300px; }
+}
+@media (max-width: 420px) { .samples div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { header p, .views, .key, .after, .again { display: none; } .bench { grid-template-columns: 1fr 1fr; } * { print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Part inspection</h1>
+    <p>Bottles, metal nuts and screws. Photos stay on this computer.</p>
+  </header>
+  <div class="bench">
+    <section aria-label="Photo">
+      <div class="stage" id="stage">
+        <div class="drop" id="drop">
+          <p class="big">Drop a photo here</p>
+          <p>One part, seen the way the camera sees it in the samples. PNG or JPEG.</p>
+          <label class="file">Choose a photo<input type="file" id="file" accept="image/png,image/jpeg"></label>
+        </div>
+        <div class="pic" id="pic" hidden><img id="img" alt="The part being inspected"><i id="box" hidden></i></div>
+      </div>
+      <div class="views" id="views" hidden>
+        <button type="button" data-view="overlay">Outlines</button>
+        <button type="button" data-view="heatmap">Heatmap</button>
+        <button type="button" data-view="photo">Photo only</button>
+      </div>
+      <p class="key" id="key" hidden></p>
+      <div class="views" id="swap" hidden><button type="button" id="other">Use a different photo</button></div>
+    </section>
+
+    <section aria-label="Inspection">
+      <p class="note" id="note" role="alert" hidden></p>
+      <form id="job">
+        <fieldset>
+          <legend>Which part is it?</legend>
+          <div class="parts">
+            <label><input type="radio" name="part_type" value="bottle" checked><span>Bottle</span></label>
+            <label><input type="radio" name="part_type" value="metal_nut"><span>Metal nut</span></label>
+            <label><input type="radio" name="part_type" value="screw"><span>Screw</span></label>
+          </div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="agent"><span>Let the agent choose the steps
+          <small>Same verdict rules, but about 4 minutes for a defective part.</small></span></label>
+        <button class="go" id="go" disabled>Inspect</button>
+        <p class="key" id="wait" role="status"></p>
+        <div class="samples" id="samples" hidden><h2>No photo at hand? Take one of these</h2><div></div></div>
+      </form>
+      <div id="result" hidden tabindex="-1">
+        <article class="tag" id="tag">
+          <div class="head"><div class="hole"></div><p class="big" id="verdict"></p><p id="why"></p></div>
+          <dl class="facts" id="facts"></dl>
+          <ol class="defects" id="defects"></ol>
+          <p class="trail" id="trail" hidden></p>
+          <div class="after"><a id="json" download="report.json">Save the report</a><a href="#" id="print">Print the tag</a></div>
+        </article>
+        <button type="button" class="again" id="again">Inspect another part</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const words = s => s.replaceAll('_', ' ');
+  const cap = s => { s = words(s); return s[0].toUpperCase() + s.slice(1); };
+  const VERDICT = { accept: 'Accept', review: 'Hold', reject: 'Reject' };
+  const TODO = { scrap: 'Scrap it', rework: 'Rework, then inspect again', manual_review: 'A person must look', accept: 'Harmless by the rules' };
+  const KEYS = { overlay: 'Each outline has the same number as on the tag.', heatmap: 'Blue looks like a good part. Red looks different from every good part.', photo: '' };
+  let photo = null, urls = {}, busy = false;
+
+  const say = text => { $('note').textContent = text || ''; $('note').hidden = !text; };
+  function show(view) {
+    $('img').src = urls[view]; $('box').hidden = true;
+    $('key').textContent = KEYS[view];
+    $('key').hidden = !KEYS[view] || !urls.overlay;
+    for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.view === view);
+  }
+  function take(blob, part) {
+    if (busy || !blob) return;
+    if (!/^image\/(png|jpeg)$/.test(blob.type)) return say('That file is not a PNG or JPEG photo.');
+    reset(); photo = blob;
+    urls = { photo: URL.createObjectURL(blob) };
+    if (part) document.querySelector(`[value=${part}]`).checked = true;
+    show('photo');
+    $('drop').hidden = true; $('pic').hidden = false; $('swap').hidden = false; $('go').disabled = false;
+  }
+  function reset() {
+    if (urls.photo) URL.revokeObjectURL(urls.photo);
+    photo = null; urls = {}; say(); $('file').value = ''; $('wait').textContent = '';
+    for (const id of ['pic', 'views', 'key', 'swap', 'result', 'box']) $(id).hidden = true;
+    $('drop').hidden = $('job').hidden = false; $('go').disabled = true;
+  }
+  function spot(d, r) {  // dim everything except one defect
+    if (!d) return void ($('box').hidden = true);
+    const b = d.location.bbox, pc = (n, of) => 100 * n / of + '%';
+    Object.assign($('box').style, { left: pc(b.x_min, r.image_width), top: pc(b.y_min, r.image_height),
+      width: pc(b.x_max - b.x_min, r.image_width), height: pc(b.y_max - b.y_min, r.image_height) });
+    $('box').hidden = false;
+  }
+  async function closeUp(canvas, d) {
+    const img = new Image(); img.src = urls.photo; await img.decode();
+    const b = d.location.bbox, side = Math.min(Math.max(b.x_max - b.x_min, b.y_max - b.y_min) * 1.1, img.width, img.height);
+    const at = (lo, hi, max) => Math.min(Math.max((lo + hi - side) / 2, 0), max - side);
+    canvas.width = canvas.height = 168;
+    canvas.getContext('2d').drawImage(img, at(b.x_min, b.x_max, img.width), at(b.y_min, b.y_max, img.height), side, side, 0, 0, 168, 168);
+  }
+  function fill(answer) {
+    const r = answer.report, n = r.defects.length;
+    $('tag').className = 'tag ' + r.decision;
+    $('verdict').textContent = VERDICT[r.decision];
+    $('why').textContent = r.decision === 'accept' ? 'Nothing unusual found'
+      : r.decision === 'review' ? 'A person must decide' : n === 1 ? '1 defect found' : n + ' defects found';
+    $('facts').replaceChildren(...[
+      ['Part', cap(r.category)],
+      ['Inspected', new Date(r.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })],
+      ['Unusual score', `${r.image_anomaly_score.toFixed(1)} (limit ${r.anomaly_threshold.toFixed(1)})`],
+    ].map(([k, v]) => { const row = el('div'); row.append(el('dt', k), el('dd', v)); return row; }));
+    $('defects').replaceChildren(...r.defects.map(d => {
+      const li = el('li'), pic = el('canvas'), text = el('div');
+      pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', 'Close-up of defect ' + (d.id + 1));
+      text.append(el('h3', `${d.id + 1}. ${cap(d.defect_type)}`), el('p', `${TODO[d.recommended_action]}. ${cap(d.severity)}, ${(100 * d.location.mask.area_fraction).toFixed(1)}% of the photo.`),
+        el('p', `“${d.description}” The model says it is ${Math.round(100 * d.confidence)}% sure.`, 'said'));
+      li.append(pic, text);
+      li.onmouseenter = () => spot(d, r); li.onmouseleave = () => spot();
+      pic.onclick = () => { spot(d, r); $('stage').scrollIntoView({ block: 'nearest' }); };
+      closeUp(pic, d); return li;
+    }));
+    $('trail').hidden = !answer.steps.length;
+    $('trail').textContent = 'The agent’s steps: ' + answer.steps.map(words).join(', ') + '.';
+    if ($('json').href) URL.revokeObjectURL($('json').href);
+    $('json').href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }));
+    urls.overlay = answer.overlay_url; urls.heatmap = answer.heatmap_url;
+    show(n ? 'overlay' : 'photo');
+    $('views').hidden = false; $('swap').hidden = $('job').hidden = true; $('result').hidden = false;
+    $('result').focus({ preventScroll: true });
+    if (innerWidth <= 820) $('result').scrollIntoView();
+  }
+  $('job').onsubmit = async e => {
+    e.preventDefault(); if (busy || !photo) return;
+    const form = new FormData(); form.append('photo', photo, 'photo');
+    form.append('part_type', $('job').elements.part_type.value); form.append('use_agent', $('agent').checked);
+    busy = true; say(); $('go').disabled = true; $('swap').hidden = true;
+    const start = Date.now(), tick = () => {
+      $('go').textContent = `Inspecting, ${Math.round((Date.now() - start) / 1000)} s`; };
+    tick(); const timer = setInterval(tick, 1000);
+    $('wait').textContent = 'A good part takes a few seconds, a defect about half a minute. The first photo is slower.';
+    try {
+      const res = await fetch('/inspect', { method: 'POST', body: form }), body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'The inspection failed. Look at the terminal window for the reason.');
+      fill(body);
+    } catch (err) {
+      say(err instanceof TypeError ? 'No answer from the server. Is it still running in the terminal?' : err.message); $('swap').hidden = false;
+    } finally { clearInterval(timer); busy = false; $('go').disabled = !photo; $('go').textContent = 'Inspect'; $('wait').textContent = ''; }
+  };
+  $('file').onchange = e => take(e.target.files[0]);
+  $('other').onclick = $('again').onclick = reset;
+  $('print').onclick = e => { e.preventDefault(); print(); };
+  $('views').onclick = e => e.target.dataset.view && show(e.target.dataset.view);
+  addEventListener('dragover', e => { e.preventDefault(); $('stage').classList.add('over'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) $('stage').classList.remove('over'); });
+  addEventListener('drop', e => { e.preventDefault(); $('stage').classList.remove('over'); take(e.dataTransfer.files[0]); });
+  addEventListener('paste', e => take([...e.clipboardData.files][0]));
+
+  fetch('/samples').then(r => r.json()).then(list => {
+    $('samples').hidden = !list.length;
+    $('samples').lastElementChild.append(...list.map(s => {
+      const b = el('button'), img = el('img'); b.type = 'button'; img.src = s.url; img.alt = '';
+      b.append(img, s.label); b.onclick = async () => take(await (await fetch(s.url)).blob(), s.part_type); return b;
+    }));
+  });
+  fetch('/health').then(r => r.json()).then(h => {
+    if (!h.ollama_running) say('Ollama is not running. Open the Ollama app, or defects cannot be named.');
+    else if (!h.vision_model_installed) say('The vision model is missing. Run this in a terminal: ollama pull qwen2.5vl:7b');
+    else if (!h.trained_part_types.length) say('There are no trained models yet. Run this first: python eval/anomaly_eval.py');
+  });
+}
+</script>
+</body>
+</html>

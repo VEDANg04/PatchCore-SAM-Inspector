@@ -6,7 +6,10 @@ Start it from the repo root, with the Ollama app open:
 Then open http://127.0.0.1:8000 for the page, or http://127.0.0.1:8000/docs to try the API:
     POST /inspect                    a photo and a part type in, a report out
     GET  /results/{id}/{picture}     overlay.png or heatmap.png of an earlier inspection
+    GET  /samples                    a few photos from the dataset to try
     GET  /health                     is everything the app needs available?
+
+The page itself is one hand-written file: app/page.html.
 """
 
 from __future__ import annotations
@@ -15,19 +18,28 @@ import json
 import re
 import urllib.request
 from enum import Enum
+from pathlib import Path
 from typing import Annotated
 
-import gradio as gr
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.service import MAX_BYTES, BadPhoto, InspectionService, read_photo
-from app.ui import build_page
+from inspector.data import DEFAULT_ROOT
 from inspector.pipeline import REPO
 from inspector.schemas import DEFECT_TYPES, InspectionReport
 from inspector.vlm import DEFAULT_MODEL as VLM_MODEL
 from inspector.vlm import DEFAULT_URL, OllamaError
+
+PAGE = Path(__file__).with_name("page.html")
+# (what the page calls it, part type, photo in the dataset)
+SAMPLES = [
+    ("Broken bottle", "bottle", "broken_large/000.png"),
+    ("Bent nut", "metal_nut", "bent/000.png"),
+    ("Scratched screw", "screw", "scratch_neck/008.png"),
+    ("Good nut", "metal_nut", "good/000.png"),
+]
 
 PartType = Enum("PartType", {c: c for c in DEFECT_TYPES}, type=str)
 
@@ -42,6 +54,13 @@ class InspectionResponse(BaseModel):
     report: InspectionReport
     overlay_url: str
     heatmap_url: str
+    steps: list[str] = []  # the tools the agent called; empty without the agent
+
+
+class Sample(BaseModel):
+    label: str
+    part_type: str
+    url: str
 
 
 class Health(BaseModel):
@@ -88,7 +107,8 @@ def create_app(service: InspectionService | None = None) -> FastAPI:
             raise HTTPException(503, str(e)) from e
         url = f"/results/{result.id}"
         return InspectionResponse(
-            id=result.id, report=result.report, overlay_url=f"{url}/overlay.png", heatmap_url=f"{url}/heatmap.png"
+            id=result.id, report=result.report, overlay_url=f"{url}/overlay.png", heatmap_url=f"{url}/heatmap.png",
+            steps=[s["tool"] or "reminder" for s in result.steps],
         )
 
     @app.get("/results/{run_id}/{picture}")
@@ -99,7 +119,28 @@ def create_app(service: InspectionService | None = None) -> FastAPI:
             raise HTTPException(404, "No such result")
         return FileResponse(path)
 
-    return gr.mount_gradio_app(app, build_page(service), path="/")
+    def sample_path(i: int) -> Path:
+        _, part_type, name = SAMPLES[i]
+        return DEFAULT_ROOT / part_type / "test" / name
+
+    @app.get("/samples")
+    def samples() -> list[Sample]:
+        return [
+            Sample(label=label, part_type=part_type, url=f"/samples/{i}")
+            for i, (label, part_type, _) in enumerate(SAMPLES) if sample_path(i).exists()
+        ]
+
+    @app.get("/samples/{i}")
+    def sample(i: int) -> FileResponse:
+        if not 0 <= i < len(SAMPLES) or not sample_path(i).exists():
+            raise HTTPException(404, "No such sample")
+        return FileResponse(sample_path(i))
+
+    @app.get("/", include_in_schema=False)
+    def page() -> FileResponse:
+        return FileResponse(PAGE)
+
+    return app
 
 
 app = create_app()

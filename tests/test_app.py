@@ -76,7 +76,6 @@ def test_service_good_part_and_unknown_part_type(tmp_path):
 
 @pytest.fixture
 def client(tmp_path):
-    pytest.importorskip("gradio")
     from fastapi.testclient import TestClient
 
     from app.api import create_app
@@ -92,7 +91,17 @@ def test_api_inspect_and_pictures(client):
         assert c.get(r.json()[key]).headers["content-type"] == "image/png"
     assert c.get(f"/results/{r.json()['id']}/photo.json").status_code == 422
     assert c.get("/results/..%2F..%2Fmodels/overlay.png").status_code == 404
-    assert c.get("/").status_code == 200 and c.get("/health").status_code == 200
+    assert r.json()["steps"] == []
+    assert c.get("/health").status_code == 200
+
+
+def test_page_and_samples(client):
+    c = client()
+    page = c.get("/")
+    assert page.status_code == 200 and "https://" not in page.text  # nothing is loaded from the internet
+    for sample in c.get("/samples").json():  # an empty list without the dataset
+        assert c.get(sample["url"]).headers["content-type"] == "image/png"
+    assert c.get("/samples/99").status_code == 404 and c.get("/samples/-1").status_code == 404
 
 
 def test_api_explains_errors(client):

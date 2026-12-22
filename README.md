@@ -87,7 +87,7 @@ python eval/anomaly_eval.py
 uvicorn app.api:app
 ```
 
-![The web page after inspecting a bent nut](docs/web_page.jpg)
+![The web page after inspecting a bent nut: a red Reject tag with a close-up of each defect](docs/web_page.jpg)
 
 The same address serves an API, with documentation at `/docs`:
 
@@ -121,4 +121,4 @@ GitHub Actions runs the tests and builds the Docker image on every push.
 
 The photos are from MVTec AD (Bergmann et al., CVPR 2019), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial use only. The pictures in this repository that show them (`docs/`, `eval/results/figures/`) are adapted from it and fall under the same license. The dataset itself is not included.
 
-Built with [Anomalib](https://github.com/open-edge-platform/anomalib), [SAM 2](https://github.com/facebookresearch/sam2), [Qwen2.5-VL](https://github.com/QwenLM/Qwen2.5-VL), [Ollama](https://ollama.com), [FastAPI](https://fastapi.tiangolo.com) and [Gradio](https://www.gradio.app).
+Built with [Anomalib](https://github.com/open-edge-platform/anomalib), [SAM 2](https://github.com/facebookresearch/sam2), [Qwen2.5-VL](https://github.com/QwenLM/Qwen2.5-VL), [Ollama](https://ollama.com) and [FastAPI](https://fastapi.tiangolo.com).
